@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jumia Clone - Online Shopping</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f5f5f5}
+.header{background:#f68b1e;padding:10px 15px;position:sticky;top:0;z-index:10}
+.logo{color:white;font-weight:bold;font-size:24px}.logo span{color:#000}
+.search{display:flex;margin:10px 0}
+.search input{flex:1;padding:12px;border:none;border-radius:5px 0 0 5px}
+.search button{background:#000;color:white;border:none;padding:12px 15px;border-radius:0 5px 5px 0}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px;background:white}
+.cat{padding:8px 15px;border-radius:20px;white-space:nowrap;font-size:13px;cursor:pointer;border:1px solid #ddd;background:#fff}
+.cat.active{background:#f68b1e;color:white}
+.banner{background:linear-gradient(90deg,#000,#333);color:white;padding:20px;margin:10px;border-radius:10px}
+.banner h2{margin:0}.banner button{background:#f68b1e;color:white;border:none;padding:10px 20px;border-radius:5px;font-weight:bold;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:white;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:140px;object-fit:cover}
+.info{padding:10px}.name{font-size:13px;height:32px;overflow:hidden}
+.price{color:#f68b1e;font-weight:bold;font-size:16px}.old{font-size:12px;color:#999;text-decoration:line-through}
+.off{background:#fce4ec;color:#e91e63;font-size:11px;padding:2px 5px;border-radius:3px}
+.rate{font-size:12px;color:#ff9800}.stock{font-size:11px;color:green}
+.card button{width:100%;background:#f68b1e;color:white;border:none;padding:10px;border-radius:5px;margin-top:5px;font-weight:bold}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:#000;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.cartbar button{background:#f68b1e;color:white;border:none;padding:10px 20px;border-radius:5px;font-weight:bold}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;z-index:30;justify-content:center;align-items:flex-end}
+.sheet{background:white;width:100%;max-height:85vh;overflow:auto;border-radius:15px 15px 0 0;padding:20px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+input,select{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+.btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;margin-top:5px}
+.green{background:#2E7D32;color:white}
+</style>
+</head>
+<body>
+<div class="header">
+<div style="display:flex;justify-content:space-between;align-items:center"><div class="logo">JUMIA<span> Clone</span></div><div style="color:white" onclick="openCart()">🛒 (<span id="cartCount">0</span>)</div></div>
+<div class="search"><input id="search" placeholder="Search phones, shoes, TV..." oninput="filter()"><button onclick="filter()">SEARCH</button></div>
+<div style="color:white;font-size:13px">📍 Deliver to Nairobi • 🚚 Free delivery over Ksh 2000</div>
+</div>
+
+<div class="banner"><h2>🔥 BLACK FRIDAY DEALS</h2><p>Up to 60% OFF - Phones, TVs, Fashion</p><button onclick="filterCat('All')">SHOP NOW →</button></div>
+<div class="cats" id="cats"></div>
+<div style="padding:10px"><h3>⭐ Deals For You</h3><div class="grid" id="products"></div></div>
+
+<div class="cartbar" id="cartbar" style="display:none"><span><b id="cartTotal">Ksh 0</b> • <span id="cartItems">0 items</span></span><button onclick="openCart()">VIEW CART →</button></div>
+
+<div class="modal" id="cartModal"><div class="sheet"><div style="display:flex;justify-content:space-between"><h3>🛒 Your Cart</h3><span onclick="closeCart()" style="font-size:22px;cursor:pointer">✕</span></div><div id="cartList"></div><div class="row"><b>Delivery:</b><b>Ksh 200</b></div><div class="row"><b>Total:</b><b id="finalTotal">Ksh 0</b></div><input id="custName" placeholder="Your Name"><input id="custPhone" placeholder="Phone e.g. 0712345678"><input id="custAddr" placeholder="Delivery Address"><select id="pay"><option>M-Pesa</option><option>Cash on Delivery</option><option>Card</option></select><button class="btn green" onclick="checkout()">Place Order</button></div></div>
+
+<script>
+var products=[
+{name:"Samsung Galaxy A15 - 128GB",price:18999,old:24999,cat:"Phones",img:"https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400",rate:"⭐ 4.5 (2.3k)",stock:15},
+{name:"iPhone 13 - 128GB",price:69999,old:89999,cat:"Phones",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400",rate:"⭐ 4.8 (1.1k)",stock:8},
+{name:"Oraimo FreePods 3",price:1999,old:3499,cat:"Electronics",img:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400",rate:"⭐ 4.4 (5k)",stock:40},
+{name:"Nike Air Max Shoes",price:5499,old:8999,cat:"Fashion",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",rate:"⭐ 4.7 (890)",stock:20},
+{name:"32\" Smart TV - Hisense",price:18999,old:25999,cat:"Electronics",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400",rate:"⭐ 4.6 (1.5k)",stock:10},
+{name:"Adidas T-Shirt - Black",price:1499,old:2500,cat:"Fashion",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",rate:"⭐ 4.3 (640)",stock:30},
+{name:"Anker Power Bank 20000mAh",price:3499,old:4999,cat:"Electronics",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400",rate:"⭐ 4.8 (3k)",stock:25},
+{name:"Dresses - Women Summer",price:1299,old:2200,cat:"Fashion",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400",rate:"⭐ 4.2 (410)",stock:18},
+{name:"HP Laptop 15 - 8GB/512GB",price:64999,old:79999,cat:"Computing",img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400",rate:"⭐ 4.6 (720)",stock:6},
+{name:"Cooker - 4 Burner Gas",price:12999,old:17999,cat:"Home",img:"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400",rate:"⭐ 4.4 (320)",stock:9}
+];
+var cart={}; var activeCat="All"; var searchText="";
+var cats=["All","Phones","Electronics","Fashion","Computing","Home"];
+function showCats(){var h="";for(var c of cats){h+="<div class='cat "+(c==activeCat?"active":"")+"' onclick='filterCat(\""+c+"\")'>"+c+"</div>"}document.getElementById('cats').innerHTML=h}
+function filterCat(c){activeCat=c;showCats();showProducts()}
+function filter(){searchText=document.getElementById('search').value.toLowerCase();showProducts()}
+function showProducts(){
+  var h="";
+  for(var i=0;i<products.length;i++){
+    var p=products[i];
+    if(activeCat!="All" && p.cat!=activeCat) continue;
+    if(searchText && !p.name.toLowerCase().includes(searchText)) continue;
+    var off=Math.round((1-p.price/p.old)*100);
+    h+="<div class='card'><img src='"+p.img+"'><div class='info'><div class='name'>"+p.name+"</div><div class='rate'>"+p.rate+"</div><div><span class='price'>Ksh "+p.price.toLocaleString()+"</span> <span class='old'>Ksh "+p.old.toLocaleString()+"</span> <span class='off'>-"+off+"%</span></div><div class='stock'>In Stock</div><button onclick='add("+i+")'>ADD TO CART</button></div></div>";
+  }
+  if(!h) h="<p>No products found.</p>";
+  document.getElementById('products').innerHTML=h;
+}
+function add(i){cart[i]=(cart[i]||0)+1;updateCart()}
+function updateCart(){var c=0,t=0;for(var i in cart){c+=cart[i];t+=products[i].price*cart[i]}document.getElementById('cartCount').innerText=c;document.getElementById('cartItems').innerText=c+" items";document.getElementById('cartTotal').innerText="Ksh "+t.toLocaleString();document.getElementById('cartbar').style.display=c>0?"flex":"none"}
+function openCart(){var h="";var total=0,has=false;for(var i in cart){has=true;var p=products[i];var q=cart[i];var sub=p.price*q;total+=sub;h+="<div class='row'><span>"+p.name+" x "+q+"</span><span>Ksh "+sub.toLocaleString()+" <span onclick='removeItem("+i+")' style='color:red'>[x]</span></span></div>"}if(!has)h="<p>Cart empty</p>";document.getElementById('cartList').innerHTML=h;document.getElementById('finalTotal').innerText="Ksh "+(total+(has?200:0)).toLocaleString();document.getElementById('cartModal').style.display="flex"}
+function closeCart(){document.getElementById('cartModal').style.display="none"}
+function removeItem(i){delete cart[i];updateCart();openCart()}
+function checkout(){
+  var n=document.getElementById('custName').value.trim(),ph=document.getElementById('custPhone').value.trim(),a=document.getElementById('custAddr').value.trim();
+  if(!n||!ph||!a){alert("Fill Name, Phone, Address");return}
+  alert("✅ Thank you "+n+"! Order placed!\nDelivery to: "+a+"\nWe will call "+ph+" for M-Pesa payment.");
+  cart={};updateCart();closeCart();
+}
+showCats();showProducts();updateCart();
+</script>
+</body></html>
